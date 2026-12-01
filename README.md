@@ -1,5 +1,10 @@
 # vscpl2drv-alarm
 
+[![Linux](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-linux.yml/badge.svg)](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-linux.yml)
+[![macOS](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-macos.yml/badge.svg)](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-macos.yml)
+[![Windows](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-windows.yml/badge.svg)](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-windows.yml)
+[![Raspberry Pi](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-raspberry-pi.yml/badge.svg)](https://github.com/grodansparadis/vscpl2drv-alarm/actions/workflows/build-raspberry-pi.yml)
+
 A VSCP Level II driver that raises alarms from VSCP events: **e-mail**, **Telegram**, **Signal**, **SMS** (Twilio, 46elks, any HTTP gateway, or a GSM modem) and **webhooks** (Home Assistant, ntfy, Slack, Discord ...), with a text you write, when
 
 * a **measurement** is out of bounds for some seconds (with hysteresis),
