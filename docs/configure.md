@@ -38,6 +38,24 @@ Only `rules` is needed.
 | `retry-delay` | 10 | Seconds before the second try; doubled for each next |
 | `queue-size` | 1000 | Notifications waiting to be sent; more are logged as failed |
 
+## Limits
+
+There is no set limit on the number of channels or rules; only memory limits them.
+
+* **Channels**: any number, each with its own name. A channel with `"enable": false` is skipped. No channels at all is fine when the rules only send [alarm events](events.md).
+* **Rules**: any number, each with its own name. Each rule can notify any number of channels. `rules` must be there, but it can be an empty list; the driver then does nothing with the events.
+* **Nodes and sensors**: a rule with `"per": "guid"` or `"per": "sensor"` keeps an alarm for every node (or node and sensor) it sees, with no limit.
+
+Every event is checked against every rule, so hundreds of rules are fine; many thousands of rules with heavy traffic cost CPU time.
+
+The queues have limits:
+
+| Queue | Size | When full |
+| --- | --- | --- |
+| Events waiting to be checked | 10000 | New events are dropped (`dropped` in the [statistics](troubleshooting.md)) |
+| Notifications waiting to be sent | `queue-size` (1000) | New notifications are logged as failed |
+| Alarm events waiting for the daemon | 1000 | The oldest is dropped, with a warning |
+
 ## logging
 
 The same settings as the other VSCP drivers:
