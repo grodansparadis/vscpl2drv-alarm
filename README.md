@@ -34,7 +34,7 @@ It can also send **alarm events** (CLASS1.ALARM, alarm occurred / alarm reset) b
 
 ## Documentation
 
-In [docs/](docs/README.md):
+The documentation is available at [grodansparadis.github.io/vscpl2drv-alarm](https://grodansparadis.github.io/vscpl2drv-alarm/). The same pages are in [docs/](docs/README.md):
 
 * [Introduction](docs/README.md)
 * [Install and build](docs/install.md)
