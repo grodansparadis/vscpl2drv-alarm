@@ -1,0 +1,51 @@
+name: macOS
+
+on:
+  push:
+    tags: ['**']
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: brew install ninja pkg-config curl expat openssl@3
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVSCPL2DRV_ALARM_BUILD_TESTS=ON
+          -DCMAKE_PREFIX_PATH="$(brew --prefix curl);$(brew --prefix openssl@3);$(brew --prefix expat)"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        working-directory: build
+        run: ctest --output-on-failure
+
+      - name: Package
+        run: cpack --config build/CPackConfig.cmake -C Release -B build/packages
+
+      - name: Create checksums
+        working-directory: build/packages
+        run: shasum -a 256 -b *.tar.gz > SHA256SUMS && cat SHA256SUMS
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vscpl2drv-alarm-macOS
+          path: |
+            build/packages/*.tar.gz
+            build/packages/SHA256SUMS
+          if-no-files-found: error

@@ -1,0 +1,124 @@
+// Sample configuration for vscpl2drv-alarm
+//
+// Comments are allowed. Settings ending in "-file" read their value (a
+// password, a token) from the first line of that file, so the secret is not
+// in this file. Relative paths are relative to this file's folder.
+//
+// See https://grodansparadis.github.io/vscpl2drv-alarm/ for all settings.
+{
+  "logging": {
+    "console-enable-log": true,
+    "console-log-level": "info",
+    "file-enable-log": false,
+    "file-log-level": "info",
+    "file-path": "/var/log/vscp/vscpl2drv-alarm.log"
+  },
+
+  // Names for the nodes in the messages ({{node}})
+  "nodes": {
+    "FF:FF:FF:FF:FF:FF:FF:FE:00:00:00:00:00:00:00:01": "Freezer",
+    "FF:FF:FF:FF:FF:FF:FF:FE:00:00:00:00:00:00:00:02": "Heat pump"
+  },
+
+  // Where alarms are sent. Each channel has a name that the rules use.
+  "channels": {
+    "mail": {
+      "type": "email",
+      "url": "smtp://smtp.example.com:587",       // smtps://...:465 for TLS from the start
+      "user": "alarm@example.com",
+      "password-file": "/etc/vscp/secrets/smtp-password",
+      "from": "VSCP alarm <alarm@example.com>",
+      "to": ["me@example.com"]
+    },
+    "telegram": {
+      "type": "telegram",
+      "token-file": "/etc/vscp/secrets/telegram-token",
+      "chat-id": [123456789]
+    },
+    "signal": {
+      "enable": false,
+      "type": "signal",
+      "url": "http://localhost:8080",              // signal-cli-rest-api
+      "number": "+46700000001",
+      "recipients": ["+46700000002"]
+    },
+    "sms": {
+      "enable": false,
+      "type": "sms-46elks",
+      "username": "u0123456789abcdef",
+      "password-file": "/etc/vscp/secrets/46elks-password",
+      "from": "VSCPalarm",
+      "to": ["+46700000002"]
+    },
+    "twilio": {
+      "enable": false,
+      "type": "sms-twilio",
+      "account-sid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "auth-token-file": "/etc/vscp/secrets/twilio-token",
+      "from": "+15550000000",
+      "to": ["+46700000002"]
+    },
+    "modem": {
+      "enable": false,
+      "type": "sms-modem",
+      "port": "/dev/ttyUSB0",
+      "baud": 115200,
+      "pin-file": "/etc/vscp/secrets/sim-pin",
+      "to": ["+46700000002"]
+    },
+    "home-assistant": {
+      "enable": false,
+      "type": "webhook",
+      "url": "http://homeassistant.local:8123/api/webhook/vscp-alarm"
+    }
+  },
+
+  // Settings every rule gets, unless it sets them itself
+  "defaults": {
+    "notify": ["mail", "telegram"],
+    "repeat": 0,          // seconds between reminders while an alarm is active, 0: none
+    "min-interval": 300,  // at most one alarm per rule (and node) every 5 minutes
+    "notify-clear": true
+  },
+
+  "rules": [
+    {
+      "name": "Freezer too warm",
+      "match": {
+        "events": ["VSCP_CLASS1_MEASUREMENT:VSCP_TYPE_MEASUREMENT_TEMPERATURE"],
+        "guids": ["FF:FF:FF:FF:FF:FF:FF:FE:00:00:00:00:00:00:00:01"],
+        "sensorindex": 0
+      },
+      "condition": { "type": "measurement", "max": -15, "for": 600, "hysteresis": 1 },
+      "repeat": 3600,
+      "message": "{{node}} is {{value}} °C (max {{max}}) since {{duration}} s",
+      // Also an alarm event to the daemon (CLASS1.ALARM, alarm occurred / alarm reset)
+      "event": { "index": 1, "zone": 1, "subzone": 0 }
+    },
+    {
+      "name": "Node silent",
+      "per": "guid",
+      "match": {
+        "events": ["VSCP_CLASS1_INFORMATION:VSCP_TYPE_INFORMATION_NODE_HEARTBEAT"],
+        "guids": [
+          "FF:FF:FF:FF:FF:FF:FF:FE:00:00:00:00:00:00:00:01",
+          "FF:FF:FF:FF:FF:FF:FF:FE:00:00:00:00:00:00:00:02"
+        ]
+      },
+      "condition": { "type": "missing", "within": 300 }
+    },
+    {
+      "name": "Too many alarms",
+      "match": { "events": ["VSCP_CLASS1_ALARM:*"] },
+      "condition": { "type": "count", "count": 10, "within": 60 },
+      "notify": ["telegram"]
+    }
+  ],
+
+  "delivery": {
+    "retries": 3,       // tries per notification
+    "retry-delay": 10,  // seconds before the second try, doubled for each next
+    "queue-size": 1000
+  },
+  "statistics-interval": 3600
+}
