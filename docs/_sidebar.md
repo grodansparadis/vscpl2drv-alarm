@@ -6,3 +6,5 @@
 - [Alarm events](events.md)
 - [Configuration reference](configure.md)
 - [Troubleshooting](troubleshooting.md)
+- [Whole manual (print)](print.md)
+- [Manual as PDF](https://github.com/grodansparadis/vscpl2drv-alarm/releases/download/docs-latest/vscpl2drv-alarm.pdf)

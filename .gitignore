@@ -5,3 +5,6 @@ build-*/
 compile_commands.json
 *.swp
 *~
+
+# PDF manual made locally (docs tools/make-pdf.mjs)
+/docs/vscpl2drv-alarm.pdf
