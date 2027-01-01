@@ -5,7 +5,7 @@
 # when a measurement is out of bounds, an event comes too often or does not
 # come, and optionally an alarm event to the daemon.
 #
-# Copyright (C) 2000-2026 Åke Hedman and contributors, the VSCP Project
+# Copyright (C) 2000-2027 Åke Hedman and contributors, the VSCP Project
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
